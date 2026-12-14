@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestión de tareas | Hexagonal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body><main class="container">
+  <header><span class="tag">ARQUITECTURA HEXAGONAL</span><h1>Gestión de tareas</h1>
+  <p>La interfaz se comunica con casos de uso, sin depender directamente del repositorio.</p></header>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  <section class="panel"><h2>Nueva tarea</h2>
+    <form action="{{ url_for('create_task') }}" method="post" class="new-task">
+      <input name="title" maxlength="120" placeholder="Escribe una tarea..." required>
+      <button type="submit">Agregar tarea</button>
+    </form>
+  </section>
+  <section class="panel"><h2>Mis tareas <span class="count">{{ tasks|length }}</span></h2>
+    {% if tasks %}
+      {% for task in tasks %}
+      <article class="task {% if task.completed %}done{% endif %}">
+        <div class="task-main"><strong>{{ task.title }}</strong><small>{{ "Completada" if task.completed else "Pendiente" }}</small></div>
+        <div class="actions">
+          <form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}"><button class="secondary" type="submit">{{ "Marcar pendiente" if task.completed else "Completar" }}</button></form>
+          <form method="post" action="{{ url_for('edit_task', task_id=task.id) }}" class="edit">
+            <input name="title" value="{{ task.title }}" maxlength="120" required aria-label="Nuevo título"><button class="secondary" type="submit">Editar</button>
+          </form>
+          <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}"><button class="danger" type="submit">Eliminar</button></form>
+        </div>
+      </article>
+      {% endfor %}
+    {% else %}<p class="empty">Todavía no hay tareas. Registra la primera.</p>{% endif %}
+  </section>
+  <footer>Proyecto académico · Python + Flask · Arquitectura hexagonal</footer>
+</main></body></html>
